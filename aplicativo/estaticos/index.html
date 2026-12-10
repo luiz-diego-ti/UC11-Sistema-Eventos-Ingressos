@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<!-- Metadados do documento e carregamento da folha de estilos. -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestão de Eventos e Ingressos</title>
+<link rel="stylesheet" href="/estaticos/estilos.css">
+</head>
+<body>
+<!-- Cabeçalho do sistema com identificação do usuário e seleção do perfil de teste. -->
+<header class="barra-superior">
+  <div>
+    <div class="identificacao">SENAC MINAS · UC 11 · AMBIENTE DIDÁTICO</div>
+    <h1>Sistema de Gestão de Eventos e Ingressos</h1>
+    <p>Aplicação de referência para atividades de teste e implantação de software.</p>
+  </div>
+  <div class="sessao">
+    <label for="perfil">Perfil de teste</label>
+    <select id="perfil">
+      <option value="administrador">Administrador</option>
+      <option value="operador" selected>Operador</option>
+      <option value="auditor">Auditor</option>
+    </select>
+    <input id="usuario" value="aluno" aria-label="Identificação do usuário">
+  </div>
+</header>
+<!-- Cada botão seleciona uma seção pelo atributo data-aba, sem trocar de página. -->
+<nav class="navegacao">
+  <button class="ativo" data-aba="eventos">Eventos</button>
+  <button data-aba="participantes">Participantes</button>
+  <button data-aba="cupons">Cupons</button>
+  <button data-aba="pedidos">Pedidos</button>
+  <button data-aba="entrada">Check-in</button>
+  <button data-aba="relatorios">Relatórios</button>
+  <button data-aba="auditoria">Auditoria</button>
+</nav>
+<!-- A interface permanece em uma página; o JavaScript controla qual painel fica visível. -->
+<main>
+  <!-- Área de mensagens de sucesso e de erro; role=status permite anunciar mudanças a tecnologias assistivas. -->
+  <div id="aviso" class="aviso" role="status"></div>
+  <!-- Módulo de eventos: filtros de consulta e formulário de cadastro. -->
+  <section id="eventos" class="painel ativo">
+    <div class="cabecalho-secao"><div><h2>Eventos</h2><p>Consulta, filtros e cadastro de eventos.</p></div><button id="atualizarEventos" class="secundario">Atualizar lista</button></div>
+    <div class="filtros">
+      <input id="pesquisaEvento" placeholder="Pesquisar título ou descrição">
+      <select id="situacaoEvento"><option value="">Todas as situações</option><option>PUBLICADO</option><option>RASCUNHO</option><option>CANCELADO</option></select>
+      <input id="categoriaEvento" placeholder="Categoria">
+      <button id="filtrarEventos">Filtrar</button>
+    </div>
+    <!-- O corpo da tabela será preenchido pelo JavaScript após consultar a API. -->
+    <div class="area-tabela"><table><thead><tr><th>ID</th><th>Evento</th><th>Data</th><th>Situação</th><th>Capacidade</th><th>Vendidos</th><th>Disponíveis</th><th>Preço</th></tr></thead><tbody id="linhasEventos"></tbody></table></div>
+    <!-- O elemento details permite expandir ou recolher o formulário. -->
+    <details class="caixa-formulario"><summary>Cadastrar evento</summary>
+      <!-- Os atributos name dos campos correspondem às chaves do JSON enviado à API. -->
+      <form id="formularioEvento" class="grade-formulario">
+        <label>Título<input name="titulo" required minlength="3"></label>
+        <label>Categoria<input name="categoria" required></label>
+        <label>Data<input name="data_evento" type="date" required></label>
+        <label>Local<input name="local" required></label>
+        <label>Capacidade<input name="capacidade" type="number" min="1" required></label>
+        <label>Preço em centavos<input name="preco_unitario_centavos" type="number" min="0" required></label>
+        <label>Situação<select name="situacao"><option>RASCUNHO</option><option>PUBLICADO</option><option>CANCELADO</option></select></label>
+        <label class="largura-total">Descrição<input name="descricao"></label>
+        <button type="submit">Salvar evento</button>
+      </form>
+    </details>
+  </section>
+  <!-- Módulo de participantes: pesquisa e cadastro de registros fictícios. -->
+  <section id="participantes" class="painel">
+    <div class="cabecalho-secao"><div><h2>Participantes</h2><p>Cadastro e consulta de participantes fictícios.</p></div><button id="atualizarParticipantes" class="secundario">Atualizar lista</button></div>
+    <div class="filtros"><input id="pesquisaParticipante" placeholder="Nome ou e-mail"><button id="filtrarParticipantes">Pesquisar</button></div>
+    <!-- O corpo da tabela será preenchido pelo JavaScript após consultar a API. -->
+    <div class="area-tabela"><table><thead><tr><th>ID</th><th>Nome</th><th>E-mail</th><th>Telefone</th></tr></thead><tbody id="linhasParticipantes"></tbody></table></div>
+    <!-- O elemento details permite expandir ou recolher o formulário. -->
+    <details class="caixa-formulario"><summary>Cadastrar participante</summary>
+      <!-- Os atributos name dos campos correspondem às chaves do JSON enviado à API. -->
+      <form id="formularioParticipante" class="grade-formulario">
+        <label>Nome<input name="nome" required></label><label>E-mail<input name="email" type="email" required></label>
+        <label>Telefone<input name="telefone"></label><button type="submit">Salvar participante</button>
+      </form>
+    </details>
+  </section>
+  <!-- Módulo de cupons: lista e formulário com tipos de desconto. -->
+  <section id="cupons" class="painel">
+    <div class="cabecalho-secao"><div><h2>Cupons</h2><p>Consulta e cadastro de cupons de desconto.</p></div><button id="atualizarCupons" class="secundario">Atualizar lista</button></div>
+    <!-- O corpo da tabela será preenchido pelo JavaScript após consultar a API. -->
+    <div class="area-tabela"><table><thead><tr><th>Código</th><th>Tipo</th><th>Valor</th><th>Utilizações</th><th>Validade</th><th>Ativo</th></tr></thead><tbody id="linhasCupons"></tbody></table></div>
+    <!-- O elemento details permite expandir ou recolher o formulário. -->
+    <details class="caixa-formulario"><summary>Cadastrar cupom</summary>
+      <!-- Os atributos name dos campos correspondem às chaves do JSON enviado à API. -->
+      <form id="formularioCupom" class="grade-formulario">
+        <label>Código<input name="codigo" required></label>
+        <label>Tipo<select name="tipo_desconto"><option value="PERCENTUAL">Percentual</option><option value="FIXO">Valor fixo (centavos)</option></select></label>
+        <label>Valor<input name="valor" type="number" min="1" required></label>
+        <label>Máximo de utilizações<input name="maximo_usos" type="number" min="1" required></label>
+        <label>Validade<input name="validade" type="date" required></label>
+        <label>Ativo<select name="ativo"><option value="true">Sim</option><option value="false">Não</option></select></label>
+        <button type="submit">Salvar cupom</button>
+      </form>
+    </details>
+  </section>
+  <!-- Módulo de pedidos: filtros, lista e registro de uma venda. -->
+  <section id="pedidos" class="painel">
+    <div class="cabecalho-secao"><div><h2>Pedidos</h2><p>Consulta e registro de pedidos de ingressos.</p></div><button id="atualizarPedidos" class="secundario">Atualizar lista</button></div>
+    <div class="filtros"><select id="situacaoPedido"><option value="">Todas as situações</option><option>CONFIRMADO</option><option>CANCELADO</option></select><input id="idEventoPedido" type="number" placeholder="ID do evento"><button id="filtrarPedidos">Filtrar</button></div>
+    <!-- O corpo da tabela será preenchido pelo JavaScript após consultar a API. -->
+    <div class="area-tabela"><table><thead><tr><th>ID</th><th>Evento</th><th>Participante</th><th>Qtd.</th><th>Total</th><th>Situação</th><th>Check-in</th></tr></thead><tbody id="linhasPedidos"></tbody></table></div>
+    <!-- O elemento details permite expandir ou recolher o formulário. -->
+    <details class="caixa-formulario"><summary>Registrar pedido</summary>
+      <!-- Os atributos name dos campos correspondem às chaves do JSON enviado à API. -->
+      <form id="formularioPedido" class="grade-formulario">
+        <label>ID do evento<input name="id_evento" type="number" min="1" required></label>
+        <label>ID do participante<input name="id_participante" type="number" min="1" required></label>
+        <label>Quantidade<input name="quantidade" type="number" min="1" max="8" value="1" required></label>
+        <label>Cupom (opcional)<input name="codigo_cupom"></label>
+        <button type="submit">Registrar pedido</button>
+      </form>
+    </details>
+    <p class="orientacao">Para cancelar um pedido, utilize a rota POST /api/pedidos/{id}/cancelar na documentação da API.</p>
+  </section>
+  <!-- Módulo de check-in: registra a entrada associada ao identificador de um pedido. -->
+  <section id="entrada" class="painel">
+    <div class="cabecalho-secao"><div><h2>Check-in</h2><p>Registro de entrada vinculado a um pedido.</p></div></div>
+    <!-- Os atributos name dos campos correspondem às chaves do JSON enviado à API. -->
+    <form id="formularioEntrada" class="formulario-linha"><label>ID do pedido<input id="idPedidoEntrada" type="number" min="1" required></label><button type="submit">Registrar check-in</button></form>
+    <p class="orientacao">O resultado da operação será apresentado na mensagem acima. Consulte também o pedido para verificar seu estado.</p>
+  </section>
+  <!-- Módulo de relatórios: exibe indicadores e a resposta JSON. -->
+  <section id="relatorios" class="painel">
+    <div class="cabecalho-secao"><div><h2>Relatórios</h2><p>Indicadores gerais da operação.</p></div><button id="consultarRelatorio">Consultar relatório</button></div>
+    <div id="cartoesRelatorio" class="cartoes"></div><pre id="jsonRelatorio" class="dados-json"></pre>
+  </section>
+  <!-- Módulo de auditoria: consulta o histórico das operações. -->
+  <section id="auditoria" class="painel">
+    <div class="cabecalho-secao"><div><h2>Auditoria</h2><p>Histórico das operações registradas.</p></div><button id="consultarAuditoria">Consultar auditoria</button></div>
+    <!-- O corpo da tabela será preenchido pelo JavaScript após consultar a API. -->
+    <div class="area-tabela"><table><thead><tr><th>Data</th><th>Usuário</th><th>Perfil</th><th>Ação</th><th>Entidade</th><th>ID</th><th>Detalhes</th></tr></thead><tbody id="linhasAuditoria"></tbody></table></div>
+  </section>
+</main>
+<!-- Acesso à documentação interativa da API para realizar testes diretamente nas rotas. -->
+<footer><span>Ambiente de treinamento – UC 11</span><span><a href="/docs" target="_blank">Documentação interativa da API (Swagger)</a></span></footer>
+<!-- Carrega o código responsável pelos eventos da interface após os elementos HTML. -->
+<script src="/estaticos/interface.js"></script>
+</body>
+</html>

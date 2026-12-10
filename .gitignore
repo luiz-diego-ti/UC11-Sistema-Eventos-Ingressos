@@ -1,0 +1,10 @@
+# Ambiente virtual e arquivos temporários gerados pelo Python e pelo pytest.
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+# Configurações locais e arquivos de banco não devem ser versionados.
+.env
+dados/*.db
+dados/*.db-wal
+dados/*.db-shm
